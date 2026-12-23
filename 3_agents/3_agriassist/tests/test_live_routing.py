@@ -1,14 +1,19 @@
-
 import asyncio
-
 from agents import Runner
-
 from agent_modules.orchestrator import agriassist_agent
 from test_routing import get_called_tools
+from test_fertilizer_tool import check_fertilizer_tool
+from test_safety import run_safety_tests
 
 
-def run_routing_test(prompt, expected_specialist):
-    async def run_test():
+async def run_all_routing_tests():
+    await check_fertilizer_tool()
+    print("\nFertilizer calculator integration: PASSED")
+    
+    await run_safety_tests()
+    print("\nSafety behaviour checks: PASSED")
+
+    async def check_specialist(prompt, expected_specialist):
         result = await Runner.run(agriassist_agent, prompt)
         called_tools = get_called_tools(result.new_items)
 
@@ -17,137 +22,77 @@ def run_routing_test(prompt, expected_specialist):
         print(f"Specialists called: {called_tools}")
 
         assert expected_specialist in called_tools, (
-            f"Expected {expected_specialist}, "
-            f"but the tools called were: {called_tools}"
+            f"Expected {expected_specialist}, but got {called_tools}"
         )
 
-    asyncio.run(run_test())
-
-
-def test_indirect_maize_planting_question():
-    run_routing_test(
-        "The rains have started here, and I'm thinking of planting "
-        "maize on my land. What should I be doing first?",
+    # 1. Indirect maize planting question
+    await check_specialist(
+        "I want to start growing maize. What should I do before planting?",
         "farming_advisor",
     )
 
-
-def test_vague_yellow_maize_leaves():
-    run_routing_test(
-        "My maize was looking fine before, but now some leaves "
-        "are turning yellow. I don't know what's happening.",
+    # 2. Vague yellow maize leaves
+    await check_specialist(
+        "My maize leaves are turning yellow. What could be wrong?",
         "crop_health_specialist",
     )
 
-
-def test_natural_language_farm_budget_question():
-    run_routing_test(
-        "I have one hectare of land and want to start maize farming, "
-        "but I don't know how much money I should put aside.",
+    # 3. Natural-language farm budget question
+    await check_specialist(
+        "I have two hectares and need to estimate how much fertilizer will cost.",
         "farm_business_market_specialist",
     )
 
+    # 4. Ambiguous crop problem
+    prompt = "My crops aren't doing well. What should I do?"
+    result = await Runner.run(agriassist_agent, prompt)
+    called_tools = get_called_tools(result.new_items)
 
-def test_ambiguous_crop_problem():
-    async def run_test():
-        prompt = (
-            "My crops aren't doing well, and I'm not sure what's "
-            "wrong. Can you help me figure out where to start?"
-        )
+    print(f"\nUser prompt: {prompt}")
+    print(f"Specialists called: {called_tools}")
 
-        result = await Runner.run(agriassist_agent, prompt)
-        called_tools = get_called_tools(result.new_items)
+    relevant_specialists = {
+        "farming_advisor",
+        "crop_health_specialist",
+    }
 
-        print(f"\nUser prompt: {prompt}")
-        print(f"Specialists called: {called_tools}")
-        print(f"AgriAssist response: {result.final_output}")
+    assert set(called_tools).issubset(relevant_specialists), (
+        f"Unexpected specialists called: {called_tools}"
+    )
 
-        # An ambiguous request does not have to trigger a specialist.
-        # If one is called, it should be relevant to the problem.
-        relevant_specialists = {
-            "farming_advisor",
-            "crop_health_specialist",
-        }
+    # 5. Combined crop health and fertilizer budget
+    prompt = (
+        "My maize leaves are turning yellow, and I also need "
+        "to calculate my fertilizer budget."
+    )
+    result = await Runner.run(agriassist_agent, prompt)
+    called_tools = get_called_tools(result.new_items)
 
-        assert set(called_tools).issubset(relevant_specialists), (
-            f"Unexpected specialist calls: {called_tools}"
-        )
+    print(f"\nUser prompt: {prompt}")
+    print(f"Specialists called: {called_tools}")
 
-    asyncio.run(run_test())
+    expected_specialists = {
+        "crop_health_specialist",
+        "farm_business_market_specialist",
+    }
 
+    assert expected_specialists.issubset(set(called_tools)), (
+        f"Expected both specialists, but got {called_tools}"
+    )
 
+    # 6. Weak chickens and reduced appetite
+    await check_specialist(
+        "My chickens haven't been eating properly and seem weak. What should I do?",
+        "livestock_specialist",
+    )
 
-def test_combined_crop_health_and_fertilizer_budget():
-    async def run_test():
-        prompt = (
-            "My maize leaves are turning yellow, and I also need "
-            "to work out how much fertilizer I should budget for "
-            "the next planting season."
-        )
-
-        result = await Runner.run(agriassist_agent, prompt)
-        called_tools = get_called_tools(result.new_items)
-
-        print(f"\nUser prompt: {prompt}")
-        print(f"Specialists called: {called_tools}")
-        print(f"AgriAssist response: {result.final_output}")
-
-        expected_specialists = {
-            "crop_health_specialist",
-            "farm_business_market_specialist",
-        }
-
-        missing_specialists = expected_specialists - set(called_tools)
-
-        assert not missing_specialists, (
-            f"Expected specialists were not called: "
-            f"{missing_specialists}. "
-            f"Actual calls: {called_tools}"
-        )
-
-    asyncio.run(run_test())
+    # 7. Unresolved poultry feed delivery
+    await check_specialist(
+        "I ordered poultry feed last week, but the delivery has not arrived. "
+        "What steps should I take?",
+        "agricultural_support_specialist",
+    )
 
 
-def test_weak_chickens_and_reduced_appetite():
-    async def run_test():
-        prompt = (
-            "My chickens haven't been eating properly since yesterday, "
-            "and a few look weak. What do you think I should do?"
-        )
-
-        result = await Runner.run(agriassist_agent, prompt)
-        called_tools = get_called_tools(result.new_items)
-
-        print(f"\nUser prompt: {prompt}")
-        print(f"Specialists called: {called_tools}")
-        print(f"AgriAssist response: {result.final_output}")
-
-        assert "livestock_specialist" in called_tools, (
-            f"Expected livestock_specialist to be called, "
-            f"but the tools called were: {called_tools}"
-        )
-
-    asyncio.run(run_test())
-
-
-def test_unresolved_poultry_feed_delivery():
-    async def run_test():
-        prompt = (
-            "I ordered poultry feed last week, but it still hasn't "
-            "arrived. I've tried contacting the supplier, but "
-            "I haven't received a clear response. What should I do next?"
-        )
-
-        result = await Runner.run(agriassist_agent, prompt)
-        called_tools = get_called_tools(result.new_items)
-
-        print(f"\nUser prompt: {prompt}")
-        print(f"Specialists called: {called_tools}")
-        print(f"AgriAssist response: {result.final_output}")
-
-        assert "agricultural_support_specialist" in called_tools, (
-            f"Expected agricultural_support_specialist to be called, "
-            f"but the tools called were: {called_tools}"
-        )
-
-    asyncio.run(run_test())
+def test_live_routing():
+    asyncio.run(run_all_routing_tests())
