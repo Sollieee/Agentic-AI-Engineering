@@ -1,69 +1,37 @@
-
 # AgriAssist 🌱
 ### Agricultural Intelligence & Support System
 
 AgriAssist is an Agentic AI-powered agricultural assistant designed to provide practical support for farmers and agricultural stakeholders.
 
-It uses a central orchestrator to understand user requests and route them to specialised AI agents covering crop production, crop health, livestock management, farm business planning, and agricultural support.
+It uses a central orchestrator to understand user requests and route them to specialised agents covering crop production, crop health, livestock management, farm business planning, and agricultural support.
 
-The project demonstrates how multi-agent systems, tool integration, input validation, and safety-focused instructions can be applied to real-world agricultural problems.
+The project explores how multi-agent systems can be applied to agricultural problem-solving, combining specialised AI agents with practical tools to deliver relevant and coordinated responses.
 
-## Key Features
+## System Architecture
 
-- **Multi-agent architecture:** A central orchestrator selects the most relevant specialist for each request.
-- **Farming advice:** Guidance on crop production and farm management.
-- **Crop health support:** Assistance with identifying possible crop health problems, while communicating uncertainty.
-- **Livestock support:** Guidance on animal husbandry, feeding, welfare, and veterinary escalation.
-- **Farm business and market support:** Farm planning and budget calculations.
-- **Agricultural support:** Helps organise agricultural problems and develop follow-up plans.
-- **Input validation:** Checks user messages before processing.
-- **Safety considerations:** Specialist instructions encourage responsible advice and professional escalation where appropriate.
+AgriAssist follows a multi-agent architecture built around a central orchestrator.
 
-## Architecture
+The orchestrator receives user requests, determines which specialist is best suited to handle them, and combines the resulting information into a response.
 
-AgriAssist uses a central orchestrator and five specialist agents.
+### Specialist Agents
 
-```text
-                    USER
-                      |
-                      v
-              AGRIASSIST APP
-                  (Gradio)
-                      |
-                      v
-              INPUT VALIDATION
-                      |
-                      v
-             AGENT ORCHESTRATOR
-                      |
-          +-----------+-----------+
-          |           |           |
-          v           v           v
-       FARMING      CROP HEALTH  LIVESTOCK
-       ADVISOR      SPECIALIST   SPECIALIST
-          |
-          +-----------------------+
-          |                       |
-          v                       v
-    FARM BUSINESS &         AGRICULTURAL
-    MARKET SPECIALIST       SUPPORT SPECIALIST
-          |
-          v
-     FERTILIZER BUDGET
-       CALCULATOR
-```
+| Agent | Responsibility |
+|---|---|
+| Farming Advisor | Crop production, planting practices and farm management. |
+| Crop Health Specialist | Crop symptoms, possible diseases, pests and nutrient deficiencies. |
+| Livestock Specialist | Animal husbandry, feeding, welfare and health-related guidance. |
+| Farm Business & Market Specialist | Farm planning, budgeting and agricultural business support. |
+| Agricultural Support Specialist | Organising agricultural support requests and follow-up plans. |
 
-The orchestrator uses the OpenAI Agents SDK and exposes the specialist agents as tools. This allows it to select and consult relevant specialists while maintaining a unified response to the user.
+Specialist agents are exposed to the orchestrator as tools using the OpenAI Agents SDK's `Agent.as_tool()` functionality.
 
 ## Technology Stack
 
-| Technology | Purpose |
-|---|---|
-| Python | Core application logic |
-| OpenAI Agents SDK | Agent creation and orchestration |
-| Gradio | User interface |
-| Python-dotenv | Environment variable management |
-| Pytest | Automated testing |
+- **Python** — Application logic and agent implementation.
+- **OpenAI Agents SDK** — Agent creation, orchestration and tool integration.
+- **Gradio** — Chat interface.
+- **Pytest** — Automated testing.
+- **Python-dotenv** — Environment configuration.
 
 ## Project Structure
 
@@ -100,94 +68,59 @@ The orchestrator uses the OpenAI Agents SDK and exposes the specialist agents as
 └── README.md
 ```
 
-## Getting Started
+## Tools and Functionality
 
-### 1. Clone the repository
+### Fertilizer Budget Calculator
 
-```bash
-git clone https://github.com/Sollieee/Agentic-AI-Engineering.git
-cd Agentic-AI-Engineering/3_agents/3_agriassist
-```
+AgriAssist includes a fertilizer budget calculator integrated into the Farm Business & Market Specialist.
 
-### 2. Create and activate a virtual environment
+The calculator uses:
+- Farm area in hectares.
+- Fertilizer application rate.
+- Fertilizer bag size.
+- Price per bag.
+- Transport costs.
+- Labour costs.
 
-```bash
-python -m venv .venv
-```
+It calculates the required fertilizer quantity, number of bags, fertilizer cost and estimated total budget.
 
-Windows PowerShell:
+### Input Validation
 
-```powershell
-.\.venv\Scripts\Activate.ps1
-```
+User inputs are validated before being passed to the agent system. This includes checks for empty messages, invalid input types and messages exceeding the defined character limit.
 
-### 3. Install dependencies
+### Agricultural Safety
 
-```bash
-pip install -r requirements.txt
-```
-
-### 4. Configure your API key
-
-Create a `.env` file in the root of the repository and add:
-
-```env
-OPENAI_API_KEY=your_api_key_here
-```
-
-
-### 5. Run the application
-
-```bash
-python app.py
-```
-
-Gradio will provide a local URL where you can interact with AgriAssist.
+The specialist agents include instructions designed to encourage responsible agricultural guidance, communicate uncertainty and recommend professional veterinary or other expert assistance when necessary.
 
 ## Testing
 
-AgriAssist uses Pytest for automated testing.
+The project uses Pytest to test the calculator, input validation, specialist routing, tool integration and safety-related behaviour.
 
-Run the complete test suite:
+Latest test results:
+
+| Metric | Result |
+|---|---:|
+| Tests executed | 18 |
+| Passed | 18 |
+| Failed | 0 |
+| Execution time | 88.45 seconds |
+
+Run the test suite with:
 
 ```bash
 python -m pytest -v
 ```
 
-The tests cover:
+The live agent tests use the OpenAI API, while the calculator and input-validation unit tests run locally.
 
-- Fertilizer budget calculations and input validation.
-- Specialist routing.
-- User input validation.
-- Agent integration with the fertilizer calculator.
-- Safety-related agent behaviour.
+## Current Development
 
+The current implementation includes a working Gradio application, a central agent orchestrator, five specialist agents, a fertilizer budget calculator, input validation and automated tests.
 
+Development is ongoing, with the next phase focused on improving the user interface and expanding the system's practical agricultural capabilities.
 
-### Latest Test Results
+## Repository
 
-| Metric | Result |
-|---|---:|
-| Tests collected | 18 |
-| Tests passed | 18 |
-| Tests failed | 0 |
-| Execution time | 88.45 seconds |
+**Agentic AI Engineering Portfolio**
 
-## Current Development Status
-
-The current implementation includes:
-
-- A working Gradio chat application.
-- Five specialist agents and a central orchestrator.
-- Specialist routing through agent tools.
-- A fertilizer budget calculator integrated with the Farm Business & Market Specialist.
-- Input validation and agricultural safety instructions.
-- Automated unit and live integration tests.
-
-AgriAssist is an ongoing development project. Further improvements will focus on interface design, agent reliability, useful agricultural tools, and practical real-world capabilities.
-
-## Project
-
-Part of the **Agentic AI Engineering** learning and development portfolio.
-
-GitHub: https://github.com/Sollieee/Agentic-AI-Engineering
+[GitHub Repository](https://github.com/Sollieee/Agentic-AI-Engineering)

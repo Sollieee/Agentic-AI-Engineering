@@ -1,38 +1,197 @@
 
+/* General page styling */
 .gradio-container {
     background: #f4f6ef !important;
     color: #263b2b !important;
-    font-family: Arial, sans-serif;
+    font-family: Arial, sans-serif !important;
+    max-width: 1100px !important;
+    margin: auto !important;
 }
 
 footer {
     display: none !important;
 }
 
-#agri-header {
-    text-align: center;
+/* Welcome screen */
+#welcome-screen {
     max-width: 850px;
     margin: 0 auto;
-    padding: 24px 12px 18px;
+    padding: 45px 20px 25px;
 }
 
-#agri-header h1 {
-    color: #245637;
-    font-size: 36px;
+.welcome-header {
+    text-align: center;
+    padding: 25px 10px 35px;
+}
+
+.welcome-header .brand {
+    color: #28583b;
+    font-size: 25px;
     font-weight: 700;
-    margin-bottom: 8px;
+    margin-bottom: 35px;
 }
 
-#agri-header p {
+.welcome-header h1 {
+    color: #245637;
+    font-size: 38px;
+    font-weight: 700;
+    margin-bottom: 14px;
+}
+
+.welcome-header p {
     color: #596b5b;
     font-size: 16px;
     line-height: 1.7;
+    max-width: 600px;
+    margin: 0 auto;
 }
 
-button {
-    border-radius: 10px !important;
+/* Suggestion heading */
+.section-heading {
+    color: #354d39;
+    font-size: 17px;
+    font-weight: 600;
+    margin: 10px 0 15px;
 }
 
-.message {
+.suggestion-row {
+    gap: 16px;
+    margin-bottom: 15px;
+}
+
+/* Suggestion cards */
+.suggestion-card {
+    background: #ffffff !important;
+    color: #28583b !important;
+    border: 1px solid #e0e8dc !important;
     border-radius: 14px !important;
+    min-height: 100px;
+    text-align: left !important;
+    padding: 20px !important;
+    font-size: 15px !important;
+    font-weight: 600 !important;
+    line-height: 1.7 !important;
+    transition: all 0.2s ease !important;
+}
+
+.suggestion-card:hover {
+    border-color: #7d9b7d !important;
+    background: #f9fbf7 !important;
+    transform: translateY(-2px);
+}
+
+/* Chat area */
+#chat-area {
+    max-width: 850px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+#chat-area h2 {
+    color: #28583b;
+    font-size: 24px;
+    margin-bottom: 15px;
+}
+
+#agri-chatbot {
+    background: #ffffff !important;
+    border: 1px solid #e0e8dc !important;
+    border-radius: 16px !important;
+    color: #263b2b !important;
+}
+
+/* Chat conversation background */
+#agri-chatbot .wrap,
+#agri-chatbot .message-wrap {
+    background: #ffffff !important;
+    color: #263b2b !important;
+}
+
+/* User and assistant messages */
+#agri-chatbot .message {
+    border-radius: 14px !important;
+    color: #263b2b !important;
+}
+
+/* User message */
+#agri-chatbot .message.user {
+    background: #e8f0e5 !important;
+}
+
+/* Assistant message */
+#agri-chatbot .message.bot {
+    background: #f7f8f4 !important;
+}
+
+/* Message text */
+#agri-chatbot .message,
+#agri-chatbot .message * {
+    color: #263b2b !important;
+    line-height: 1.7;
+}
+
+/* Links inside messages */
+#agri-chatbot .message a {
+    color: #245637 !important;
+    text-decoration: underline;
+}
+
+
+/* Message input */
+#input-row {
+    max-width: 850px;
+    margin: 15px auto 25px;
+    align-items: stretch;
+    gap: 10px;
+}
+
+#message-input textarea {
+    background: #ffffff !important;
+    border: 1px solid #dce5d8 !important;
+    border-radius: 12px !important;
+    color: #263b2b !important;
+    font-size: 15px !important;
+}
+
+#send-button {
+    background: #28583b !important;
+    color: #ffffff !important;
+    border-radius: 12px !important;
+    min-width: 90px;
+}
+
+#send-button:hover {
+    background: #1e452e !important;
+}
+
+/* Responsive layout */
+@media (max-width: 650px) {
+    #welcome-screen {
+        padding: 20px 12px;
+    }
+
+    .welcome-header h1 {
+        font-size: 29px;
+    }
+
+    .welcome-header p {
+        font-size: 14px;
+    }
+
+    .suggestion-row {
+        gap: 8px;
+    }
+
+    .suggestion-card {
+        padding: 12px !important;
+        font-size: 13px !important;
+    }
+
+    #chat-area {
+        padding: 10px;
+    }
+
+    #input-row {
+        padding: 0 10px;
+    }
 }
