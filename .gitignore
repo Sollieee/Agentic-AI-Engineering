@@ -11,3 +11,5 @@ __pycache__/
 
 # Private development files
 emails.txt
+
+.gradio/
